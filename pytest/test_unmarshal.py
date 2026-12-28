@@ -221,3 +221,11 @@ def test_magic_3531_invalid_code_type_raises_import_error():
     bad_pyc = int2magic(3531) + pack("<III", 0, 0, 0) + b"?" * 40
     with pytest.raises(ImportError, match="Ill-formed bytecode file"):
         load_module_from_file_object(io.BytesIO(bad_pyc), filename="bad3531.pyc")
+
+
+def test_reference_to_first_object():
+    """The first object has reference number 0. In a .pyc file that is the module
+    code, but marshal.dumps() may leave out the flag there, so that it is some
+    object inside of the module."""
+    data = b")\x04" + b"\xda\x01a" + b"\xda\x01b" + b"r\0\0\0\0" + b"r\1\0\0\0"
+    assert reader(data, "3.10").r_object() == ("a", "b", "a", "b")
