@@ -6,7 +6,11 @@ import pytest
 from xdis import IS_GRAAL, IS_PYPY
 from xdis.bytecode import Bytecode
 from xdis.op_imports import get_opcode_module
-from xdis.version_info import PYTHON_IMPLEMENTATION, PYTHON_VERSION_TRIPLE
+from xdis.version_info import (
+    PYTHON_IMPLEMENTATION,
+    PYTHON_VERSION_TRIPLE,
+    PythonImplementation,
+)
 
 
 @pytest.mark.skipif(
@@ -177,3 +181,9 @@ def test_inst_jumps() -> None:
 
 if __name__ == "__main__":
     test_inst_jumps()
+
+
+def test_is_op_argval_is_not_a_comparison() -> None:
+    """`is not` in 3.14 has argument 1, which is not an index into cmp_op."""
+    opc = get_opcode_module((3, 14), PythonImplementation.CPython)
+    assert opc.IS_OP not in opc.COMPARE_OPS

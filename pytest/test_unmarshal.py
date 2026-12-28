@@ -221,3 +221,12 @@ def test_magic_3531_invalid_code_type_raises_import_error():
     bad_pyc = int2magic(3531) + pack("<III", 0, 0, 0) + b"?" * 40
     with pytest.raises(ImportError, match="Ill-formed bytecode file"):
         load_module_from_file_object(io.BytesIO(bad_pyc), filename="bad3531.pyc")
+
+
+@pytest.mark.parametrize("version, suffix", (("2.7", "L"), ("3.8", ""), ("3.14", "")))
+@pytest.mark.parametrize("sign", (1, -1))
+def test_long_suffix_is_for_python2_only(version, suffix, sign):
+    data = b"l" + pack("<i", 3 * sign) + pack("<HHH", 0, 0, 4)
+    value = reader(data, version).r_object()
+    assert value == sign * 2**32
+    assert repr(value) == f"{sign * 2**32}{suffix}"
