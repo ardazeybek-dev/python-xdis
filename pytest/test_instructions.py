@@ -183,7 +183,8 @@ if __name__ == "__main__":
     test_inst_jumps()
 
 
-def test_is_op_argval_is_not_a_comparison() -> None:
-    """`is not` in 3.14 has argument 1, which is not an index into cmp_op."""
-    opc = get_opcode_module((3, 14), PythonImplementation.CPython)
+@pytest.mark.parametrize("version", ((3, 13), (3, 14), (3, 15)))
+def test_is_op_argval_is_not_a_comparison(version) -> None:
+    """The argument 1 of `is not` is not an index into cmp_op."""
+    opc = get_opcode_module(version, PythonImplementation.CPython)
     assert opc.IS_OP not in opc.COMPARE_OPS
