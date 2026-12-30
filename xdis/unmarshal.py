@@ -332,19 +332,16 @@ class VersionIndependentUnmarshaller:
 
     def t_long(self, save_ref, bytes_for_s: bool = False):
         n = self.read_int32()
-        if n == 0:
-            return long(0)
-        size = abs(n)
-        d = long(0)
-        for j in range(size):
-            md = self.read_int16()
-            # This operation and turn "d" from a long back
-            # into an int.
-            d += md << j * 15
-            d = long(d)
+        d = 0
+        for j in range(abs(n)):
+            d += self.read_int16() << j * 15
         if n < 0:
-            d = long(d * -1)
+            d = -d
 
+        # Python 3 has only one integer type; its large values are stored this
+        # way too.
+        if magic_int2tuple(self.magic_int) < (3, 0):
+            d = long(d)
         return self.r_ref(d, save_ref)
 
     # Python 3.4 removed this.
